@@ -1,6 +1,3 @@
--- Fling GUI (уменьшенный + шрифт Arcade)
--- Запускать на КЛИЕНТЕ
-
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UIS = game:GetService("UserInputService")
