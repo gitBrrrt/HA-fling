@@ -1,3 +1,6 @@
+-- Fling GUI (уменьшенный + шрифт Arcade)
+-- Запускать на КЛИЕНТЕ
+
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UIS = game:GetService("UserInputService")
@@ -11,6 +14,9 @@ local BLACK, WHITE = Color3.new(0, 0, 0), Color3.new(1, 1, 1)
 local DARK_GRAY = Color3.fromRGB(55, 55, 55)
 local COLOR_ON = Color3.fromRGB(80, 20, 20)
 local COLOR_OFF = Color3.fromRGB(60, 60, 60)
+
+local FLING_FONT = Enum.Font.Arcade
+local FLING_SIZE = UDim2.fromOffset(220, 320)
 
 local flingActive = false
 local flung = {}
@@ -29,7 +35,7 @@ local gui = make("ScreenGui", {
 while gui.AbsoluteSize.X == 0 do task.wait() end
 
 local frame = make("Frame", {
-	Size = UDim2.fromOffset(260, 380), Position = UDim2.new(0.5, -130, 0.5, -190),
+	Size = FLING_SIZE, Position = UDim2.new(0.5, -FLING_SIZE.X.Offset / 2, 0.5, -FLING_SIZE.Y.Offset / 2),
 	BackgroundColor3 = BLACK, BackgroundTransparency = 0.2, Active = true,
 }, gui)
 make("UICorner", { CornerRadius = UDim.new(0, 8) }, frame)
@@ -38,12 +44,13 @@ make("UIStroke", { Color = WHITE, Thickness = 2 }, frame)
 local title = make("TextLabel", {
 	Size = UDim2.new(1, -50, 0, 30), Position = UDim2.fromOffset(0, 4),
 	BackgroundTransparency = 1, Text = "Fling GUI", TextColor3 = WHITE,
-	TextSize = 16, Font = Enum.Font.GothamBold,
+	TextSize = 16, Font = FLING_FONT,
 }, frame)
 
 local closeBtn = make("TextButton", {
 	Position = UDim2.new(1, -32, 0, 6), Size = UDim2.fromOffset(26, 26),
 	BackgroundColor3 = COLOR_OFF, TextColor3 = WHITE, TextSize = 14, Text = "X",
+	Font = FLING_FONT,
 }, frame)
 make("UICorner", { CornerRadius = UDim.new(0, 6) }, closeBtn)
 closeBtn.Activated:Connect(function() gui:Destroy() end)
@@ -71,7 +78,7 @@ end)
 local countLabel = make("TextLabel", {
 	Position = UDim2.fromOffset(8, 38), Size = UDim2.new(1, -16, 0, 22),
 	BackgroundTransparency = 1, TextColor3 = WHITE, TextSize = 12,
-	TextXAlignment = Enum.TextXAlignment.Left, Text = "Players: 0",
+	Font = FLING_FONT, TextXAlignment = Enum.TextXAlignment.Left, Text = "Players: 0",
 }, frame)
 
 -- список игроков
@@ -84,7 +91,7 @@ local scroll = make("ScrollingFrame", {
 }, frame)
 make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }, scroll)
 
--- ===== FLING (SkidFling из Fling GUI V55.0) =====
+-- ===== FLING (SkidFling) =====
 
 local function chooseTargetPart(rootPart, head)
 	if rootPart and head then
@@ -216,13 +223,14 @@ local function rebuild()
 		make("TextLabel", {
 			Size = UDim2.new(1, -90, 1, 0), BackgroundTransparency = 1,
 			Text = other.DisplayName .. " (@" .. other.Name .. ")",
-			TextColor3 = WHITE, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left,
+			TextColor3 = WHITE, TextSize = 12, Font = FLING_FONT,
+			TextXAlignment = Enum.TextXAlignment.Left,
 			TextTruncate = Enum.TextTruncate.AtEnd,
 		}, line)
 		local btn = make("TextButton", {
 			Position = UDim2.new(1, -84, 0, 2), Size = UDim2.fromOffset(84, 24),
 			BackgroundColor3 = flung[other] and COLOR_ON or COLOR_OFF,
-			TextColor3 = WHITE, TextSize = 12,
+			TextColor3 = WHITE, TextSize = 12, Font = FLING_FONT,
 			Text = flung[other] and "Off Fling" or "Fling",
 		}, line)
 		make("UICorner", { CornerRadius = UDim.new(0, 6) }, btn)
