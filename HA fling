@@ -13,7 +13,7 @@ local COLOR_ON = Color3.fromRGB(80, 20, 20)
 local COLOR_OFF = Color3.fromRGB(60, 60, 60)
 
 local FLING_FONT = Enum.Font.Arcade
-local FLING_SIZE = UDim2.fromOffset(220, 320)
+local FLING_SIZE = UDim2.fromOffset(220, 280)
 
 local flingActive = false
 local flung = {}
@@ -71,16 +71,32 @@ UIS.InputEnded:Connect(function(i)
 	end
 end)
 
+-- поле ввода ника + кнопка Fling
+local nameBox = make("TextBox", {
+	Position = UDim2.fromOffset(8, 38), Size = UDim2.new(1, -70, 0, 26),
+	BackgroundColor3 = DARK_GRAY, TextColor3 = WHITE, TextSize = 12,
+	Font = FLING_FONT, PlaceholderText = "nickname", Text = "",
+	ClearTextOnFocus = false,
+}, frame)
+make("UICorner", { CornerRadius = UDim.new(0, 6) }, nameBox)
+
+local flingByNameBtn = make("TextButton", {
+	Position = UDim2.new(1, -60, 0, 38), Size = UDim2.fromOffset(52, 26),
+	BackgroundColor3 = COLOR_OFF, TextColor3 = WHITE, TextSize = 12,
+	Font = FLING_FONT, Text = "Fling",
+}, frame)
+make("UICorner", { CornerRadius = UDim.new(0, 6) }, flingByNameBtn)
+
 -- счётчик игроков
 local countLabel = make("TextLabel", {
-	Position = UDim2.fromOffset(8, 38), Size = UDim2.new(1, -16, 0, 22),
+	Position = UDim2.fromOffset(8, 70), Size = UDim2.new(1, -16, 0, 20),
 	BackgroundTransparency = 1, TextColor3 = WHITE, TextSize = 12,
 	Font = FLING_FONT, TextXAlignment = Enum.TextXAlignment.Left, Text = "Players: 0",
 }, frame)
 
 -- список игроков
 local scroll = make("ScrollingFrame", {
-	Position = UDim2.fromOffset(8, 64), Size = UDim2.new(1, -16, 1, -72),
+	Position = UDim2.fromOffset(8, 94), Size = UDim2.new(1, -16, 1, -102),
 	BackgroundTransparency = 1, BorderSizePixel = 0, Active = true,
 	ScrollingDirection = Enum.ScrollingDirection.Y,
 	ScrollBarThickness = 6, ScrollBarImageColor3 = WHITE,
@@ -200,6 +216,21 @@ end
 
 -- ===== СПИСОК ИГРОКОВ =====
 
+local function findPlayer(name)
+	name = name:lower():match("^%s*(.-)%s*$")
+	if name == "" then return nil end
+	local partial = nil
+	for _, other in Players:GetPlayers() do
+		if other == player then continue end
+		for _, nick in { other.Name:lower(), other.DisplayName:lower() } do
+			local at = nick:find(name, 1, true)
+			if at == 1 then return other end
+			if at then partial = partial or other end
+		end
+	end
+	return partial
+end
+
 local function rebuild()
 	for _, child in scroll:GetChildren() do
 		if child:IsA("Frame") then child:Destroy() end
@@ -246,6 +277,25 @@ local function rebuild()
 		end)
 	end
 end
+
+flingByNameBtn.Activated:Connect(function()
+	local target = findPlayer(nameBox.Text)
+	if target then
+		flingActive = true
+		SkidFling(target)
+		flingActive = false
+	end
+end)
+
+nameBox.FocusLost:Connect(function(enter)
+	if not enter then return end
+	local target = findPlayer(nameBox.Text)
+	if target then
+		flingActive = true
+		SkidFling(target)
+		flingActive = false
+	end
+end)
 
 rebuild()
 Players.PlayerAdded:Connect(rebuild)
